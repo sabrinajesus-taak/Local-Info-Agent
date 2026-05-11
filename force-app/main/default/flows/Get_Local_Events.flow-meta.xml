@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>65.0</apiVersion>
+    <description>Mock flow that returns sample local events data based on event type. Used for testing agent without Prompt Template dependencies.</description>
+    <interviewLabel>Get Local Events {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Get Local Events</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <status>Active</status>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Check_Event_Type</targetReference>
+        </connector>
+    </start>
+
+    <!-- INPUT VARIABLE -->
+    <variables>
+        <name>Event_Type</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <stringValue></stringValue>
+        </value>
+    </variables>
+
+    <!-- OUTPUT VARIABLE -->
+    <variables>
+        <name>event_list</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+
+    <!-- DECISION: Route based on event type -->
+    <decisions>
+        <name>Check_Event_Type</name>
+        <label>Check Event Type</label>
+        <locationX>182</locationX>
+        <locationY>158</locationY>
+        <defaultConnector>
+            <targetReference>Set_No_Events</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Other</defaultConnectorLabel>
+        <rules>
+            <name>Is_Movies</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>Event_Type</leftValueReference>
+                <operator>Contains</operator>
+                <rightValue>
+                    <stringValue>movie</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Event_Type</leftValueReference>
+                <operator>Contains</operator>
+                <rightValue>
+                    <stringValue>film</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Event_Type</leftValueReference>
+                <operator>Contains</operator>
+                <rightValue>
+                    <stringValue>cinema</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Movie_Events</targetReference>
+            </connector>
+            <label>Movies</label>
+        </rules>
+        <rules>
+            <name>Is_Cultural</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>Event_Type</leftValueReference>
+                <operator>Contains</operator>
+                <rightValue>
+                    <stringValue>culture</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Event_Type</leftValueReference>
+                <operator>Contains</operator>
+                <rightValue>
+                    <stringValue>art</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Event_Type</leftValueReference>
+                <operator>Contains</operator>
+                <rightValue>
+                    <stringValue>museum</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Event_Type</leftValueReference>
+                <operator>Contains</operator>
+                <rightValue>
+                    <stringValue>education</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Event_Type</leftValueReference>
+                <operator>Contains</operator>
+                <rightValue>
+                    <stringValue>learn</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Cultural_Events</targetReference>
+            </connector>
+            <label>Cultural/Educational</label>
+        </rules>
+    </decisions>
+
+    <!-- ASSIGNMENT: Movie Events -->
+    <assignments>
+        <name>Set_Movie_Events</name>
+        <label>Set Movie Events</label>
+        <locationX>50</locationX>
+        <locationY>350</locationY>
+        <assignmentItems>
+            <assignToReference>event_list</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Here are three movies showing in Port Aurelia today:
+
+1. **The Coastal Mystery** - A thrilling detective story set in a seaside town. Showtimes: 3:30 PM, 6:15 PM, 9:00 PM
+   
+2. **Sunset Boulevard Dreams** - A heartwarming drama about family and friendship. Showtimes: 4:00 PM, 7:00 PM, 9:45 PM
+   
+3. **Ocean's Adventure** - An action-packed family film with stunning underwater scenes. Showtimes: 2:45 PM, 5:30 PM, 8:15 PM
+
+All movies are showing at Port Aurelia Cinema, located downtown at 123 Harbor Street.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+
+    <!-- ASSIGNMENT: Cultural Events -->
+    <assignments>
+        <name>Set_Cultural_Events</name>
+        <label>Set Cultural Events</label>
+        <locationX>182</locationX>
+        <locationY>350</locationY>
+        <assignmentItems>
+            <assignToReference>event_list</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Here are three cultural events happening in Port Aurelia this week:
+
+1. **Maritime History Exhibition** - Opening this Friday at 6:00 PM
+   Port Aurelia Maritime Museum presents "Tales from the Sea" featuring artifacts and stories from local sailors. The exhibition runs through next month.
+   
+2. **Contemporary Art Workshop** - Saturday at 10:00 AM
+   Local artist Maria Santos leads a hands-on workshop in watercolor painting techniques inspired by coastal landscapes. Space is limited, registration required.
+   
+3. **Historical Architecture Walking Tour** - Sunday at 2:00 PM
+   Explore Port Aurelia's historic downtown district with expert guide James Chen. Learn about the city's Victorian-era buildings and their preservation. Tour lasts approximately 2 hours.
+
+For more information or to register, visit the Port Aurelia Cultural Center at www.portaureliacultural.org</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+
+    <!-- ASSIGNMENT: No Events -->
+    <assignments>
+        <name>Set_No_Events</name>
+        <label>Set No Events</label>
+        <locationX>314</locationX>
+        <locationY>350</locationY>
+        <assignmentItems>
+            <assignToReference>event_list</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>I don't have information about local events matching that interest right now. However, Port Aurelia typically has events related to movies and cultural activities. Would you like to know about those instead?</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+</Flow>
